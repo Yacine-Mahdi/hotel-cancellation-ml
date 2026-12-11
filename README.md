@@ -1,9 +1,8 @@
 # OverbookIQ — Hotel booking cancellation prediction
 
-> 🇫🇷 Version française : [README.fr.md](README.fr.md)
 
 Machine Learning course project — ENET'Com Sfax, Prof. B. Ben Hamed, 2026–2027
-Team: _Name 1, Name 2, Name 3, Name 4_
+Team: Eya MOUSII, Ilef LATRACH, Hanen FKI, Yacine MAHDI
 
 > **Status: project started.** This README describes the problem, the objectives and the
 > plan. Results will be added as the work progresses.
