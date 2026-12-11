@@ -45,7 +45,7 @@ to a business decision with real costs.
 ## Planned approach
 
 | Step | What we will do |
-|---|---|---|
+|---|---|
 | 1. Data audit | Data quality (duplicates, missing values, outliers), evolution of the cancellation rate over time |
 | 2. Leakage audit | Classify every column as known / unknown at booking time; measure the effect of each suspect column |
 | 3. Preprocessing | One scikit-learn `Pipeline`: feature engineering, imputation, encoding (one-hot, target encoding), scaling |
