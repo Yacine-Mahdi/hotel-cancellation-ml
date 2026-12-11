@@ -44,20 +44,20 @@ to a business decision with real costs.
 
 ## Planned approach
 
-| Step | What we will do | Course link |
+| Step | What we will do |
 |---|---|---|
-| 1. Data audit | Data quality (duplicates, missing values, outliers), evolution of the cancellation rate over time | Ch. 2 — preprocessing |
-| 2. Leakage audit | Classify every column as known / unknown at booking time; measure the effect of each suspect column | Ch. 2 — generalisation |
-| 3. Preprocessing | One scikit-learn `Pipeline`: feature engineering, imputation, encoding (one-hot, target encoding), scaling | Ch. 2 — preprocessing |
-| 4. From-scratch algorithms | Logistic regression (gradient descent), PCA and K-means in NumPy, validated against scikit-learn | Ch. 2 §4, Ch. 3 §2, §4 |
-| 5. Model selection | Logistic regression, KNN, decision tree, Random Forest, gradient boosting / XGBoost, tuned with **nested cross-validation** | Ch. 2 §3–10 |
-| 6. Statistical comparison | Corrected resampled t-test (Nadeau–Bengio), McNemar, bootstrap confidence intervals | Ch. 2 §11 |
-| 7. Temporal evaluation | Train on 2015–2016, test on 2017; monitor drift month by month | Ch. 2 — validation |
-| 8. Calibration & decision | Reliability diagrams, Platt / isotonic calibration, cost-based threshold, Bayes decision rule | Ch. 2 §11 |
-| 9. Interpretation | Permutation importance, partial dependence | Ch. 2 |
-| 10. Bias–variance | Measured decomposition, learning and validation curves | Ch. 2 §1 |
-| 11. Segmentation | PCA, K-means, hierarchical clustering, GMM; choice of k and cluster stability | Ch. 3 |
-| 12. Deployment | FastAPI service, Streamlit app, Docker, automated tests | — |
+| 1. Data audit | Data quality (duplicates, missing values, outliers), evolution of the cancellation rate over time |
+| 2. Leakage audit | Classify every column as known / unknown at booking time; measure the effect of each suspect column |
+| 3. Preprocessing | One scikit-learn `Pipeline`: feature engineering, imputation, encoding (one-hot, target encoding), scaling |
+| 4. From-scratch algorithms | Logistic regression (gradient descent), PCA and K-means in NumPy, validated against scikit-learn |
+| 5. Model selection | Logistic regression, KNN, decision tree, Random Forest, gradient boosting / XGBoost, tuned with **nested cross-validation** |
+| 6. Statistical comparison | Corrected resampled t-test (Nadeau–Bengio), McNemar, bootstrap confidence intervals |
+| 7. Temporal evaluation | Train on 2015–2016, test on 2017; monitor drift month by month |
+| 8. Calibration & decision | Reliability diagrams, Platt / isotonic calibration, cost-based threshold, Bayes decision rule |
+| 9. Interpretation | Permutation importance, partial dependence |
+| 10. Bias–variance | Measured decomposition, learning and validation curves |
+| 11. Segmentation | PCA, K-means, hierarchical clustering, GMM; choice of k and cluster stability |
+| 12. Deployment | FastAPI service, Streamlit app, Docker, automated tests |
 
 ## Deliverables
 
