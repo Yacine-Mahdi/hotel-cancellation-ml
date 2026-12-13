@@ -1,0 +1,48 @@
+{
+  "target": "is_canceled",
+  "numeric": [
+    "lead_time",
+    "adults",
+    "children",
+    "babies",
+    "is_repeated_guest",
+    "previous_cancellations",
+    "previous_bookings_not_canceled",
+    "adr",
+    "required_car_parking_spaces",
+    "total_of_special_requests",
+    "total_nights",
+    "weekend_share",
+    "has_children",
+    "log_lead_time",
+    "adr_per_person",
+    "month_sin",
+    "month_cos",
+    "week_sin",
+    "week_cos",
+    "arrival_weekday",
+    "has_agent",
+    "has_company"
+  ],
+  "low_cardinality": [
+    "hotel",
+    "meal",
+    "market_segment",
+    "distribution_channel",
+    "reserved_room_type",
+    "deposit_type",
+    "customer_type"
+  ],
+  "high_cardinality": [
+    "agent",
+    "company"
+  ],
+  "dropped_leaks": [
+    "reservation_status",
+    "reservation_status_date",
+    "assigned_room_type",
+    "booking_changes",
+    "days_in_waiting_list",
+    "country"
+  ]
+}
