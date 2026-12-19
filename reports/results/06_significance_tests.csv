@@ -1,0 +1,5 @@
+A,B,mean AUC difference,p (corrected),p (naive),significant at 5%
+random_forest,gradient_boosting,0.0035,0.0054,5e-06,True
+random_forest,logreg,0.0243,0.0,0.0,True
+random_forest,logreg_scratch,0.0261,0.0,0.0,True
+logreg_scratch,logreg,-0.0018,0.0,0.0,True

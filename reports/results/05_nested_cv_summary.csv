@@ -1,0 +1,7 @@
+model,nested_auc_mean,nested_auc_std,inner_best_mean
+random_forest,0.8455,0.0122,0.8408
+gradient_boosting,0.8444,0.0112,0.84
+logreg,0.8236,0.0105,0.822
+logreg_scratch,0.8219,0.0101,0.8204
+tree,0.8182,0.0063,0.8076
+knn,0.796,0.0091,0.7907
