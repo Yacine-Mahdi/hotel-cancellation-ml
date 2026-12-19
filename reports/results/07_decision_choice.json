@@ -1,0 +1,18 @@
+{
+  "model": "logistic_regression_baseline",
+  "model_source": "notebooks/03_preprocessing.ipynb",
+  "calibration_selected_on": "training_period_5fold_oof",
+  "calibration_cv": {
+    "outer_folds": 5,
+    "calibration_folds": 3,
+    "estimator": "CalibratedClassifierCV"
+  },
+  "thresholds_selected_on": "training_period_5fold_oof_same_as_calibration",
+  "selected_calibration_variant": "isotonic",
+  "selected_f1_threshold_train_oof": 0.31,
+  "selected_cost_threshold_train_oof": 0.31,
+  "fp_cost_eur": 200.0,
+  "fn_cost_eur": "adr * total_nights (fallback 300.0 when <= 0)",
+  "bayes_rule": "flag when p > C_FP / (C_FP + C_FN_i)",
+  "notes": "Calibration and thresholds were selected from training-period OOF probabilities using the same CalibratedClassifierCV estimators fitted finally; 2017 was used only for final reporting."
+}

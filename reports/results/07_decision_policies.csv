@@ -1,0 +1,6 @@
+policy,total_cost_eur,saving_vs_never_eur,saving_pct,flagged_share,false_positives,false_negatives
+never_overbook,5470194.78,0.0,0.0,0.0,0,10106
+threshold_0.5,3032574.43,2437620.35,44.56,0.2024,1910,5613
+best_F1_threshold (0.31),2408335.74,3061859.04,55.97,0.3531,4552,3489
+best_cost_threshold (0.31),2408335.74,3061859.04,55.97,0.3531,4552,3489
+bayes_per_booking,2059932.38,3410262.4,62.34,0.3483,4643,3732
