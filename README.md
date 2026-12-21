@@ -1,13 +1,7 @@
 # OverbookIQ — Hotel booking cancellation prediction
 
-
 Machine Learning course project — ENET'Com Sfax, Prof. B. Ben Hamed, 2026–2027
 Team: Eya MOUSII, Ilef LATRACH, Hanen FKI, Yacine MAHDI
-
-> **Status: project started.** This README describes the problem, the objectives and the
-> plan. Results will be added as the work progresses.
-
-## The problem
 
 A large share of hotel bookings are cancelled. If a hotel knew in advance which ones,
 it could resell those rooms (overbooking); if it guesses wrong, it has to relocate a
@@ -17,76 +11,61 @@ guest and compensate them.
 cancelled, then turn that probability into a **decision** (overbook or not) that
 minimises the expected cost for the hotel.
 
+## Key results
+
+| Question | Answer | Where |
+|---|---|---|
+| Which columns leak the answer? | `reservation_status(_date)`, `assigned_room_type`, `booking_changes`, `days_in_waiting_list`; `country` is suspect. With every column the 2017 AUC is **1.00**; with the safe set it is **0.81**. | 02 |
+| Do duplicates matter? | 31,994 exact duplicates. A deep tree scores **0.84** AUC in random CV with them, **0.71** without: the gain is artificial. | 02 |
+| Is the past like the future? | No: the cancellation rate goes from **25%** (2015–2016) to **32%** (2017). | 01, 06 |
+| Does our NumPy logistic regression match scikit-learn? | Yes: coefficients within **2·10⁻⁴**, same 2017 AUC (**0.8036**). With weak regularisation they diverge because of quasi-separation: **0 cancellations among 5,134 bookings with a parking request**. | 04 |
+| Which model wins in cross-validation? | Nested CV: Random Forest **0.846**, gradient boosting 0.844, logistic regression 0.824, ours 0.822, tree 0.818, KNN 0.796. Random Forest beats logistic regression (corrected t-test, p < 0.001). | 05, 06 |
+| …and on 2017? | **The ranking flips.** Logistic regression **0.803** vs Random Forest **0.794**; difference −0.009, 95% bootstrap CI **[−0.013 ; −0.006]**; McNemar p < 0.001. Under drift, the simpler model generalises better. | 06 |
+| How fast does it degrade? | Monthly AUC falls from **0.85** (January 2017) to **0.75–0.78** (summer): the model must be retrained regularly. | 06 |
+| What is it worth in euros? | 2017 cost without overbooking: **€5.47M**. With the per-booking **Bayes rule** on the logistic regression: about **€2.0–2.1M (−62%)**, against about €3.0M (−44%) with a 0.5 threshold. The Random Forest costs more than the logistic regression under the same rule. | 07 |
+| What drives cancellations? | Lead time, travel agent, parking requests, special requests, previous cancellations. | 08 |
+| Bias or variance? | Logistic regression: tiny train–validation gap (≈0.005) → no overfitting; more data helps only slightly. Trees: error is lowest around depth 6. | 09 |
+
+All tables are in `reports/results/`, all figures in `reports/figures/`.
+
 ## Dataset
 
 **Hotel Booking Demand** — N. Antonio, A. de Almeida, L. Nunes (2019), *Data in Brief* 22, 41–49
-(CC BY 4.0). 119,390 bookings from two Portuguese hotels (a city hotel and a resort),
-arrivals from July 2015 to August 2017, 32 columns: lead time, stay length, guests,
-meal plan, market segment, distribution channel, deposit type, agent, price, special
-requests, and the target `is_canceled`.
-
-Copy used: [`rfordatascience/tidytuesday` — 2020-02-11](https://github.com/rfordatascience/tidytuesday/tree/main/data/2020/2020-02-11),
+(CC BY 4.0). 119,390 bookings from two Portuguese hotels, arrivals from July 2015 to
+August 2017, 32 columns. Copy used:
+[`rfordatascience/tidytuesday` — 2020-02-11](https://github.com/rfordatascience/tidytuesday/tree/main/data/2020/2020-02-11),
 stored in `data/hotel_bookings.csv`.
 
-Why this dataset: it is real and messy (duplicates, missing values, high-cardinality
-categories, columns recorded after the booking), it spans time, and the prediction leads
-to a business decision with real costs.
+## Notebooks
 
-## Questions we want to answer
+Run them **in order**: each one reads the files written by the previous ones.
 
-1. Which columns are actually known at booking time, and which ones **leak** the answer?
-2. How well can cancellations be predicted **on future bookings**, not just on a random split?
-3. Are the differences between models **statistically significant**?
-4. Are the predicted probabilities **reliable** (calibrated)?
-5. Which **decision threshold** minimises the cost for the hotel — and is 0.5 a good choice?
-6. Which booking characteristics drive cancellations?
-7. Are there natural **segments** of bookings, and do they cancel differently?
+| # | Notebook | What it does | Main outputs |
+|---|---|---|---|
+| 01 | `01_data_audit` | Data quality, cleaning, temporal split (train 2015–2016 / test 2017) | `data/processed/train_clean.csv`, `test_clean.csv` |
+| 02 | `02_leakage_audit` | Column-by-column leakage audit, proved with models; effect of duplicates | list of dropped columns |
+| 03 | `03_preprocessing` | Feature engineering + preprocessing pipeline, baseline logistic regression | `train.csv`, `test.csv`, `features.json`, `models/preprocessor.joblib` (unfitted) |
+| 04 | `04_logistic_scratch` | Logistic regression in NumPy (stable sigmoid, gradient check, gradient descent) vs scikit-learn; quasi-separation; learning rate | figures |
+| 05 | `05_model_selection` | 6 model families tuned and scored with nested cross-validation | `models/tuned_params.json`, `05_nested_cv_*` |
+| 06 | `06_tests_and_2017` | Nadeau–Bengio corrected t-test, 2017 evaluation, bootstrap CI, McNemar, monthly drift | `data/processed/test_predictions.csv`, `06_*` |
+| 07 | `07_calibration_decision` | Calibration (Platt / isotonic), cost-based thresholds, Bayes decision rule, cost of each model in euros | `07_*` |
+| 08 | `08_interpretability` | Permutation importance, coefficients, partial dependence, Random Forest MDI vs permutation | `08_*` |
+| 09 | `09_bias_variance` | Learning and regularisation curves, Domingos bias–variance decomposition | `09_*` |
 
-## Planned approach
+## Method — the choices that matter
 
-| Step | What we will do |
+| Choice | Why |
 |---|---|
-| 1. Data audit | Data quality (duplicates, missing values, outliers), evolution of the cancellation rate over time |
-| 2. Leakage audit | Classify every column as known / unknown at booking time; measure the effect of each suspect column |
-| 3. Preprocessing | One scikit-learn `Pipeline`: feature engineering, imputation, encoding (one-hot, target encoding), scaling |
-| 4. From-scratch algorithms | Logistic regression (gradient descent), PCA and K-means in NumPy, validated against scikit-learn |
-| 5. Model selection | Logistic regression, KNN, decision tree, Random Forest, gradient boosting / XGBoost, tuned with **nested cross-validation** |
-| 6. Statistical comparison | Corrected resampled t-test (Nadeau–Bengio), McNemar, bootstrap confidence intervals |
-| 7. Temporal evaluation | Train on 2015–2016, test on 2017; monitor drift month by month |
-| 8. Calibration & decision | Reliability diagrams, Platt / isotonic calibration, cost-based threshold, Bayes decision rule |
-| 9. Interpretation | Permutation importance, partial dependence |
-| 10. Bias–variance | Measured decomposition, learning and validation curves |
-| 11. Segmentation | PCA, K-means, hierarchical clustering, GMM; choice of k and cluster stability |
-| 12. Deployment | FastAPI service, Streamlit app, Docker, automated tests |
-
-## Deliverables
-
-- [ ] Reproducible pipeline (`scripts/run_all.py`) producing every table and figure
-- [ ] From-scratch implementations with tests against scikit-learn
-- [ ] Trained model + REST API (FastAPI)
-- [ ] Interactive app (Streamlit)
-- [ ] Docker Compose setup
-- [ ] Written report and oral presentation
-
-## Tech stack
-
-Python · NumPy · pandas · scikit-learn · SciPy · matplotlib · XGBoost (optional) ·
-FastAPI · Pydantic · Streamlit · Docker · pytest
-
-## Planned structure
-
-```
-.
-├── data/                 # dataset + data dictionary
-├── src/hotelml/          # ML code (data, features, models, evaluation, decision, scratch/)
-├── scripts/              # end-to-end pipeline
-├── reports/              # generated tables and figures
-├── models/               # trained model
-├── api/                  # FastAPI service
-├── app/                  # Streamlit app
-├── tests/                # pytest
-└── docs/                 # report and presentation material
-```
+| Columns known only after booking are removed | Otherwise the model reads the answer (AUC 1.00) and is useless in practice. |
+| Exact duplicates removed | Otherwise identical copies end up in both training and validation folds. |
+| Temporal split: train 2015–2016, test 2017 | A deployed model predicts the future; this split also reveals the drift. |
+| All preprocessing inside one `Pipeline`, saved **unfitted** | Imputation, encoding, target encoding and scaling are re-fitted on the training part of every fold: no leakage. |
+| Cross-fitted target encoding for `agent`, `company` | Hundreds of levels; cross-fitting stops a row from contributing to its own encoding. |
+| Nested cross-validation | Tuning and scoring on the same folds would make the score optimistic. |
+| Corrected t-test, bootstrap, McNemar | Differences between models are tested, not eyeballed. |
+| Thresholds and calibration chosen on training-period out-of-fold predictions | The 2017 test set is never used to choose anything. |
+| Costs: €200 per relocated guest, stay value (rate × nights) for an empty room | Business assumptions, explicit in notebook 07. |
+| Fixed seed `42` everywhere | Same results on every machine. |
 
 ## Getting started
 
@@ -98,13 +77,26 @@ cd hotel-cancellation-ml
 python -m venv .venv
 # Windows: .venv\Scripts\activate      Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
+jupyter notebook
 ```
+
+Then open `notebooks/` and run 01 → 09 (Run All in each). Notebook 05 takes about 7 minutes,
+the others a few seconds to two minutes.
+
+`models/preprocessor.joblib` was saved with scikit-learn 1.10: `requirements.txt` pins
+that version so that every notebook can load it.
+
+## Next steps
+
+- [ ] Segmentation of bookings (PCA, K-means, hierarchical clustering, GMM; cluster stability)
+- [ ] Deployment: FastAPI service, Streamlit app, Docker
 
 ## References
 
 - N. Antonio, A. de Almeida, L. Nunes (2019). Hotel booking demand datasets. *Data in Brief*, 22, 41–49.
 - C. Nadeau, Y. Bengio (2003). Inference for the generalization error. *Machine Learning*, 52, 239–281.
 - P. Domingos (2000). A unified bias-variance decomposition. *ICML*.
+- J. Platt (1999). Probabilistic outputs for support vector machines. *Advances in Large Margin Classifiers*.
 - C. Elkan (2001). The foundations of cost-sensitive learning. *IJCAI*.
 - S. Kaufman, S. Rosset, C. Perlich (2012). Leakage in data mining: formulation, detection, and avoidance. *ACM TKDD*, 6(4).
 - B. Ben Hamed, *Machine Learning*, chapters 2 (supervised) and 3 (unsupervised), ENET'Com, 2026–2027.

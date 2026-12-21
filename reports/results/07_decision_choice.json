@@ -1,6 +1,8 @@
 {
-  "model": "logistic_regression_baseline",
-  "model_source": "notebooks/03_preprocessing.ipynb",
+  "model": "logistic_regression",
+  "model_source": "notebooks/05_model_selection.ipynb (C from models/tuned_params.json)",
+  "logreg_C": 21.423,
+  "preprocessor": "models/preprocessor.joblib (Member 1, notebook 03)",
   "calibration_selected_on": "training_period_5fold_oof",
   "calibration_cv": {
     "outer_folds": 5,
@@ -9,7 +11,7 @@
   },
   "thresholds_selected_on": "training_period_5fold_oof_same_as_calibration",
   "selected_calibration_variant": "isotonic",
-  "selected_f1_threshold_train_oof": 0.31,
+  "selected_f1_threshold_train_oof": 0.3,
   "selected_cost_threshold_train_oof": 0.31,
   "fp_cost_eur": 200.0,
   "fn_cost_eur": "adr * total_nights (fallback 300.0 when <= 0)",

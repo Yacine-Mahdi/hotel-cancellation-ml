@@ -1,0 +1,4 @@
+model,auc,brier,cost_threshold_0.5_eur,cost_bayes_eur,bayes_saving_vs_never_pct
+"random_forest (CV winner, notebook 06)",0.7941,0.1684,3360454,2110435,61.4
+logistic regression (notebook 06),0.8032,0.1632,3075715,2024206,63.0
+logistic regression + isotonic (this notebook),0.8036,0.1642,3048200,2068828,62.2
