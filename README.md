@@ -25,6 +25,8 @@ minimises the expected cost for the hotel.
 | What is it worth in euros? | 2017 cost without overbooking: **€5.47M**. With the per-booking **Bayes rule** on the logistic regression: about **€2.0–2.1M (−62%)**, against about €3.0M (−44%) with a 0.5 threshold. The Random Forest costs more than the logistic regression under the same rule. | 07 |
 | What drives cancellations? | Lead time, travel agent, parking requests, special requests, previous cancellations. | 08 |
 | Bias or variance? | Logistic regression: tiny train–validation gap (≈0.005) → no overfitting; more data helps only slightly. Trees: error is lowest around depth 6. | 09 |
+| Are there natural segments? | **4 stable bookings segments** (bootstrap ARI ≈ 0.84) built without the label, with cancellation rates from **8%** (repeated guests) to **32%** (families / long-stay adults). Silhouette ≈ 0.2, so the segments overlap. | 10 |
+| What is deployed? | One calibrated logistic regression (`models/model.joblib`): 2017 AUC **0.8036**, Bayes-rule cost **€2.07M**. Served by a FastAPI service, a Streamlit app and Docker Compose. | 11, `api/`, `app/` |
 
 All tables are in `reports/results/`, all figures in `reports/figures/`.
 
@@ -51,6 +53,8 @@ Run them **in order**: each one reads the files written by the previous ones.
 | 07 | `07_calibration_decision` | Calibration (Platt / isotonic), cost-based thresholds, Bayes decision rule, cost of each model in euros | `07_*` |
 | 08 | `08_interpretability` | Permutation importance, coefficients, partial dependence, Random Forest MDI vs permutation | `08_*` |
 | 09 | `09_bias_variance` | Learning and regularisation curves, Domingos bias–variance decomposition | `09_*` |
+| 10 | `10_segmentation` | PCA and K-means from scratch, choice of k (elbow, silhouette, GMM BIC, bootstrap ARI), Ward and GMM comparison, segment profiles | `10_choose_k.csv`, `10_segment_profiles.csv`, `10_*.png` |
+| 11 | `11_final_model` | Final calibrated logistic regression, verified against notebook 07 | `models/model.joblib` |
 
 ## Method — the choices that matter
 
@@ -80,16 +84,46 @@ pip install -r requirements.txt
 jupyter notebook
 ```
 
-Then open `notebooks/` and run 01 → 09 (Run All in each). Notebook 05 takes about 7 minutes,
+Then open `notebooks/` and run 01 → 11 (Run All in each). Notebook 05 takes about 7 minutes,
 the others a few seconds to two minutes.
 
 `models/preprocessor.joblib` was saved with scikit-learn 1.10: `requirements.txt` pins
 that version so that every notebook can load it.
 
+## Service
+
+`src/predict.py` shares the feature engineering of notebook 03 and the Bayes decision rule of
+notebook 11 between the API, the app and the tests. All three load `models/model.joblib`.
+
+```bash
+python -m pytest -q                     # 4 tests
+uvicorn api.main:app --port 8000        # API: http://localhost:8000/docs
+streamlit run app/streamlit_app.py      # app: http://localhost:8501
+docker compose up --build               # API :8000 + app :8501
+```
+
+The Streamlit app loads the model locally by default; with `OVERBOOKIQ_API_URL=http://localhost:8000`
+it calls the API instead (as in `docker-compose.yml`).
+
+```bash
+curl -X POST http://localhost:8000/predict -H "Content-Type: application/json" -d '{
+  "hotel": "City Hotel", "lead_time": 120, "arrival_date_year": 2017,
+  "arrival_date_month": "July", "arrival_date_day_of_month": 12,
+  "stays_in_weekend_nights": 1, "stays_in_week_nights": 3, "adults": 2,
+  "meal": "BB", "market_segment": "Online TA", "distribution_channel": "TA/TO",
+  "reserved_room_type": "A", "deposit_type": "No Deposit", "agent": 9,
+  "customer_type": "Transient", "adr": 110.0, "total_of_special_requests": 1 }'
+```
+
+Response: calibrated cancellation probability, stay value, per-booking Bayes threshold,
+`overbook` decision and the expected cost of each option. Other routes: `GET /health`,
+`GET /model`, `POST /predict/batch` (up to 1,000 bookings, custom `fp_cost`).
+Invalid inputs return a detailed 422 error.
+
 ## Next steps
 
-- [ ] Segmentation of bookings (PCA, K-means, hierarchical clustering, GMM; cluster stability)
-- [ ] Deployment: FastAPI service, Streamlit app, Docker
+- [x] Segmentation of bookings (PCA, K-means, hierarchical clustering, GMM; cluster stability)
+- [x] Deployment: FastAPI service, Streamlit app, Docker
 
 ## References
 
